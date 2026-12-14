@@ -18,7 +18,7 @@ type snapshot struct {
 }
 
 func (snapshot snapshot) Run(client *hcloud.Client) error {
-	images, err := client.Image.All(ctx)
+	images, err := client.Image.AllWithOpts(ctx, hcloud.ImageListOpts{Type: []hcloud.ImageType{hcloud.ImageTypeSnapshot}})
 	if err != nil {
 		return err
 	}
@@ -26,20 +26,18 @@ func (snapshot snapshot) Run(client *hcloud.Client) error {
 	snapshot.reset()
 
 	for _, i := range images {
-		if i.Type == "snapshot" {
-			monthlyPrice := float64(i.ImageSize) * snapshot.pricing.Image()
-			hourlyPrice := pricingPerHour(monthlyPrice)
+		monthlyPrice := float64(i.ImageSize) * snapshot.pricing.Image()
+		hourlyPrice := pricingPerHour(monthlyPrice)
 
-			labels := append([]string{
-				i.Description,
-				strconv.FormatInt(i.ID, 10),
-			},
-				parseAdditionalLabels(snapshot.additionalLabels, i.Labels)...,
-			)
+		labels := append([]string{
+			i.Description,
+			strconv.FormatInt(i.ID, 10),
+		},
+			parseAdditionalLabels(snapshot.additionalLabels, i.Labels)...,
+		)
 
-			snapshot.hourly.WithLabelValues(labels...).Set(hourlyPrice)
-			snapshot.monthly.WithLabelValues(labels...).Set(monthlyPrice)
-		}
+		snapshot.hourly.WithLabelValues(labels...).Set(hourlyPrice)
+		snapshot.monthly.WithLabelValues(labels...).Set(monthlyPrice)
 	}
 
 	return nil
