@@ -4,12 +4,12 @@ import (
 	"github.com/hetznercloud/hcloud-go/v2/hcloud"
 )
 
-var _ Fetcher = &floatingIP{}
-
 // NewPrimaryIP creates a new fetcher that will collect pricing information on primary IPs.
 func NewPrimaryIP(pricing *PriceProvider, additionalLabels ...string) Fetcher {
 	return &primaryIP{newBase(pricing, "primaryip", []string{"location", "type"}, additionalLabels...)}
 }
+
+var _ Fetcher = &primaryIP{}
 
 type primaryIP struct {
 	*baseFetcher

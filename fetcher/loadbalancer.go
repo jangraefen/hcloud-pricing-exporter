@@ -42,8 +42,8 @@ func (loadBalancer loadBalancer) Run(client *hcloud.Client) error {
 			return err
 		}
 
-		parseToGauge(loadBalancer.hourly.WithLabelValues(labels...), pricing.Hourly.Gross)
-		parseToGauge(loadBalancer.monthly.WithLabelValues(labels...), pricing.Monthly.Gross)
+		loadBalancer.hourly.WithLabelValues(labels...).Set(parsePrice(pricing.Hourly.Gross))
+		loadBalancer.monthly.WithLabelValues(labels...).Set(parsePrice(pricing.Monthly.Gross))
 	}
 
 	return nil

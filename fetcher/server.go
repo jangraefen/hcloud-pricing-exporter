@@ -42,8 +42,8 @@ func (server server) Run(client *hcloud.Client) error {
 			return err
 		}
 
-		parseToGauge(server.hourly.WithLabelValues(labels...), pricing.Hourly.Gross)
-		parseToGauge(server.monthly.WithLabelValues(labels...), pricing.Monthly.Gross)
+		server.hourly.WithLabelValues(labels...).Set(parsePrice(pricing.Hourly.Gross))
+		server.monthly.WithLabelValues(labels...).Set(parsePrice(pricing.Monthly.Gross))
 	}
 
 	return nil
