@@ -171,7 +171,7 @@ func (provider *PriceProvider) getStorageBoxTypes() []*hcloud.StorageBoxType {
 }
 
 func parsePrice(rawPrice string) float64 {
-	if price, err := strconv.ParseFloat(rawPrice, 32); err == nil {
+	if price, err := strconv.ParseFloat(rawPrice, 64); err == nil {
 		return price
 	}
 

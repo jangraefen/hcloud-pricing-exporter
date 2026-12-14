@@ -1,8 +1,6 @@
 package fetcher
 
 import (
-	"strconv"
-
 	"github.com/hetznercloud/hcloud-go/v2/hcloud"
 )
 
@@ -55,10 +53,5 @@ func (serverBackup serverBackup) Run(client *hcloud.Client) error {
 }
 
 func (serverBackup serverBackup) toBackupPrice(rawServerPrice string) float64 {
-	serverPrice, err := strconv.ParseFloat(rawServerPrice, 32)
-	if err != nil {
-		return 0
-	}
-
-	return serverPrice * (serverBackup.pricing.ServerBackup() / 100)
+	return parsePrice(rawServerPrice) * (serverBackup.pricing.ServerBackup() / 100)
 }

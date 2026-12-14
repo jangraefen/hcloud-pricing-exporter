@@ -45,7 +45,7 @@ func pricingPerHour(monthlyPrice float64) float64 {
 }
 
 func parseToGauge(gauge prometheus.Gauge, value string) {
-	parsed, err := strconv.ParseFloat(value, 32)
+	parsed, err := strconv.ParseFloat(value, 64)
 	if err != nil {
 		panic(err)
 	}
