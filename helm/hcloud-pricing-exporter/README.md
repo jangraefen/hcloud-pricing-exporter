@@ -35,10 +35,6 @@ Parameter                      | Default                                | Descri
 `podAnnotations`               | `{}`                                   |
 `service.type`                 | `"ClusterIP"`                          |
 `service.port`                 | `8080`                                 |
-`ingress.enabled`              | `false`                                |
-`ingress.annotations`          | `{}`                                   |
-`ingress.hosts`                | `[{"host": "chart-example.local"}]`    |
-`ingress.tls`                  | `[]`                                   |
 `secret.token`                 | `null`                                 | The API token to access your HCloud data.
 `secret.create`                | `true`                                 | If you want to provision the secret for the API token yourself, set this to `false`.
 `secret.reference.name`        | `null`                                 | The name of the secret that contains the API token to access your HCloud data.

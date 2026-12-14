@@ -17,13 +17,6 @@ service:
   type: ClusterIP
   port: 8080
 
-ingress:
-  enabled: false
-  annotations: { }
-  hosts:
-    - host: chart-example.local
-  tls: [ ]
-
 secret:
   create: true
   token:
@@ -52,21 +45,3 @@ serviceAccount:
   create: false
   name: ""
   annotations: { }
-
-rbac:
-  create: false
-  # can be set to ClusterRole or Role
-  kind: ClusterRole
-  rules: [ ]
-    # - apiGroups:
-    #     - authorization.k8s.io
-    #   resources:
-    #     - subjectaccessreviews
-    #   verbs:
-    #     - create
-    # - apiGroups:
-    #     - authentication.k8s.io
-    #   resources:
-    #     - tokenreviews
-    #   verbs:
-    #     - create
