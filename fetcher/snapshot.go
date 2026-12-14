@@ -1,6 +1,8 @@
 package fetcher
 
 import (
+	"strconv"
+
 	"github.com/hetznercloud/hcloud-go/v2/hcloud"
 )
 
@@ -8,7 +10,7 @@ var _ Fetcher = &snapshot{}
 
 // NewSnapshot creates a new fetcher that will collect pricing information on server snapshots.
 func NewSnapshot(pricing *PriceProvider, additionalLabels ...string) Fetcher {
-	return &snapshot{newBase(pricing, "snapshot", nil, additionalLabels...)}
+	return &snapshot{newBase(pricing, "snapshot", []string{"id"}, additionalLabels...)}
 }
 
 type snapshot struct {
@@ -29,7 +31,8 @@ func (snapshot snapshot) Run(client *hcloud.Client) error {
 			hourlyPrice := pricingPerHour(monthlyPrice)
 
 			labels := append([]string{
-				i.Name,
+				i.Description,
+				strconv.FormatInt(i.ID, 10),
 			},
 				parseAdditionalLabels(snapshot.additionalLabels, i.Labels)...,
 			)
