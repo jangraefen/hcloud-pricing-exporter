@@ -5,17 +5,23 @@ import (
 	"testing"
 
 	"github.com/hetznercloud/hcloud-go/v2/hcloud"
+	"github.com/jangraefen/hcloud-pricing-exporter/fetcher"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 )
 
 var (
-	testClient = hcloud.NewClient(hcloud.WithToken(hcloudAPITokenFromENV()))
-	testLabels = map[string]string{
+	testClient  = hcloud.NewClient(hcloud.WithToken(hcloudAPITokenFromENV()))
+	testPricing = &fetcher.PriceProvider{Client: testClient}
+	testLabels  = map[string]string{
 		"test":  "github.com_jangraefen_hcloud-pricing-exporter",
 		"suite": "e2e_suite_test",
 	}
 )
+
+var _ = BeforeSuite(func() {
+	Expect(testPricing.Sync()).To(Succeed())
+})
 
 func TestFetcher(t *testing.T) {
 	RegisterFailHandler(Fail)

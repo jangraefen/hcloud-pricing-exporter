@@ -12,7 +12,7 @@ import (
 )
 
 var _ = Describe("For loadbalancers", Ordered, Label("loadbalancers"), func() {
-	sut := fetcher.NewLoadbalancer(&fetcher.PriceProvider{Client: testClient}, "suite")
+	sut := fetcher.NewLoadbalancer(testPricing, "suite")
 
 	BeforeAll(func(ctx context.Context) {
 		location, _, err := testClient.Location.GetByName(ctx, "fsn1")

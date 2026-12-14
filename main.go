@@ -62,6 +62,12 @@ func handleFlags() {
 	}
 }
 
+func logError(err error) {
+	if err != nil {
+		log.Println(err)
+	}
+}
+
 func main() {
 	handleFlags()
 
@@ -81,9 +87,14 @@ func main() {
 		fetcher.NewVolume(priceRepository, additionalLabels...),
 	}
 
+	if err := priceRepository.Sync(); err != nil {
+		panic(err)
+	}
 	fetchers.MustRun(client)
-	scheduler.RunTaskAtInterval(func() { fetchers.MustRun(client) }, fetchInterval, 0)
-	scheduler.RunTaskAtInterval(priceRepository.Sync, 10*fetchInterval, 10*fetchInterval)
+
+	// After startup, a failed API call is logged and retried on the next tick instead of crashing the exporter.
+	scheduler.RunTaskAtInterval(func() { logError(fetchers.Run(client)) }, fetchInterval, 0)
+	scheduler.RunTaskAtInterval(func() { logError(priceRepository.Sync()) }, 10*fetchInterval, 10*fetchInterval)
 
 	registry := prometheus.NewRegistry()
 	fetchers.RegisterCollectors(registry)

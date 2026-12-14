@@ -12,7 +12,7 @@ import (
 )
 
 var _ = Describe("For floating IPs", Ordered, Label("floatingips"), func() {
-	sut := fetcher.NewFloatingIP(&fetcher.PriceProvider{Client: testClient}, "suite")
+	sut := fetcher.NewFloatingIP(testPricing, "suite")
 
 	BeforeAll(func(ctx context.Context) {
 		location, _, err := testClient.Location.GetByName(ctx, "fsn1")

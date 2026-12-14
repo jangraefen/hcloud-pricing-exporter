@@ -1,7 +1,6 @@
 package fetcher
 
 import (
-	"context"
 	"fmt"
 	"strconv"
 	"sync"
@@ -22,7 +21,7 @@ func (provider *PriceProvider) FloatingIP(ipType hcloud.FloatingIPType, location
 	provider.pricingLock.RLock()
 	defer provider.pricingLock.RUnlock()
 
-	for _, byType := range provider.getPricing().FloatingIPs {
+	for _, byType := range provider.pricing.FloatingIPs {
 		if byType.Type == ipType {
 			for _, pricing := range byType.Pricings {
 				if pricing.Location.Name == location {
@@ -46,7 +45,7 @@ func (provider *PriceProvider) PrimaryIP(ipType hcloud.PrimaryIPType, location s
 		return 0, 0, nil
 	}
 
-	for _, byType := range provider.getPricing().PrimaryIPs {
+	for _, byType := range provider.pricing.PrimaryIPs {
 		for _, pricing := range byType.Pricings {
 			if pricing.Location == location {
 				return parsePrice(pricing.Hourly.Gross), parsePrice(pricing.Monthly.Gross), nil
@@ -62,7 +61,7 @@ func (provider *PriceProvider) Image() float64 {
 	provider.pricingLock.RLock()
 	defer provider.pricingLock.RUnlock()
 
-	return parsePrice(provider.getPricing().Image.PerGBMonth.Gross)
+	return parsePrice(provider.pricing.Image.PerGBMonth.Gross)
 }
 
 // ServerTraffic returns the current price for a TB of extra traffic per month.
@@ -70,7 +69,7 @@ func (provider *PriceProvider) ServerTraffic(serverType *hcloud.ServerType, loca
 	provider.pricingLock.RLock()
 	defer provider.pricingLock.RUnlock()
 
-	for _, byType := range provider.getPricing().ServerTypes {
+	for _, byType := range provider.pricing.ServerTypes {
 		if byType.ServerType.ID == serverType.ID {
 			for _, price := range byType.Pricings {
 				if price.Location.Name == location {
@@ -88,7 +87,7 @@ func (provider *PriceProvider) LoadBalancerTraffic(loadBalancerType *hcloud.Load
 	provider.pricingLock.RLock()
 	defer provider.pricingLock.RUnlock()
 
-	for _, byType := range provider.getPricing().LoadBalancerTypes {
+	for _, byType := range provider.pricing.LoadBalancerTypes {
 		if byType.LoadBalancerType.ID == loadBalancerType.ID {
 			for _, price := range byType.Pricings {
 				if price.Location.Name == location {
@@ -106,7 +105,7 @@ func (provider *PriceProvider) ServerBackup() float64 {
 	provider.pricingLock.RLock()
 	defer provider.pricingLock.RUnlock()
 
-	return parsePrice(provider.getPricing().ServerBackup.Percentage)
+	return parsePrice(provider.pricing.ServerBackup.Percentage)
 }
 
 // Volume returns the current price for a volume per GB per month.
@@ -114,7 +113,7 @@ func (provider *PriceProvider) Volume() float64 {
 	provider.pricingLock.RLock()
 	defer provider.pricingLock.RUnlock()
 
-	return parsePrice(provider.getPricing().Volume.PerGBMonthly.Gross)
+	return parsePrice(provider.pricing.Volume.PerGBMonthly.Gross)
 }
 
 // StorageBox returns the current price for a storage box per hour and month.
@@ -122,7 +121,7 @@ func (provider *PriceProvider) StorageBox(sbType *hcloud.StorageBoxType, locatio
 	provider.pricingLock.RLock()
 	defer provider.pricingLock.RUnlock()
 
-	for _, t := range provider.getStorageBoxTypes() {
+	for _, t := range provider.storageBoxTypes {
 		if t.ID == sbType.ID {
 			for _, pricing := range t.Pricings {
 				if pricing.Location == location {
@@ -135,39 +134,24 @@ func (provider *PriceProvider) StorageBox(sbType *hcloud.StorageBoxType, locatio
 	return 0, 0, fmt.Errorf("no pricing found for storage box type %s and location %s", sbType.Name, location)
 }
 
-// Sync forces the provider to re-fetch prices from the HCloud API.
-func (provider *PriceProvider) Sync() {
+// Sync fetches current prices from the HCloud API. On error, the previous prices stay in use.
+func (provider *PriceProvider) Sync() error {
+	pricing, _, err := provider.Client.Pricing.Get(ctx)
+	if err != nil {
+		return err
+	}
+
+	storageBoxTypes, err := provider.Client.StorageBoxType.All(ctx)
+	if err != nil {
+		return err
+	}
+
 	provider.pricingLock.Lock()
 	defer provider.pricingLock.Unlock()
 
-	provider.pricing = nil
-	provider.storageBoxTypes = nil
-}
-
-func (provider *PriceProvider) getPricing() *hcloud.Pricing {
-	if provider.pricing == nil {
-		pricing, _, err := provider.Client.Pricing.Get(context.Background())
-		if err != nil {
-			panic(err)
-		}
-
-		provider.pricing = &pricing
-	}
-
-	return provider.pricing
-}
-
-func (provider *PriceProvider) getStorageBoxTypes() []*hcloud.StorageBoxType {
-	if provider.storageBoxTypes == nil {
-		types, err := provider.Client.StorageBoxType.All(context.Background())
-		if err != nil {
-			panic(err)
-		}
-
-		provider.storageBoxTypes = types
-	}
-
-	return provider.storageBoxTypes
+	provider.pricing = &pricing
+	provider.storageBoxTypes = storageBoxTypes
+	return nil
 }
 
 func parsePrice(rawPrice string) float64 {

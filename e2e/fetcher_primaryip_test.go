@@ -12,7 +12,7 @@ import (
 )
 
 var _ = Describe("For primary IPs", Ordered, Label("primaryips"), func() {
-	sut := fetcher.NewPrimaryIP(&fetcher.PriceProvider{Client: testClient}, "suite")
+	sut := fetcher.NewPrimaryIP(testPricing, "suite")
 
 	BeforeAll(func(ctx context.Context) {
 		By("Creating a IPv4 address")

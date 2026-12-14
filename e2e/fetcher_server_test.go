@@ -17,8 +17,8 @@ const (
 )
 
 var _ = Describe("For servers", Ordered, Label("servers"), func() {
-	sutServer := fetcher.NewServer(&fetcher.PriceProvider{Client: testClient}, "suite")
-	sutBackup := fetcher.NewServerBackup(&fetcher.PriceProvider{Client: testClient}, "suite")
+	sutServer := fetcher.NewServer(testPricing, "suite")
+	sutBackup := fetcher.NewServerBackup(testPricing, "suite")
 
 	BeforeAll(func(ctx context.Context) {
 		location, _, err := testClient.Location.GetByName(ctx, "fsn1")
