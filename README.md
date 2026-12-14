@@ -50,16 +50,20 @@ helm upgrade --install hcloud-pricing-exporter hcloud-pricing-exporter/hcloud-pr
 - `hcloud_pricing_floatingip_monthly{name, location, type}`
 - `hcloud_pricing_loadbalancer_hourly{name, location, type}`
 - `hcloud_pricing_loadbalancer_monthly{name, location, type}`
+- `hcloud_pricing_loadbalancer_traffic_hourly{name, location, type}` _(Estimated based on the monthly price)_
+- `hcloud_pricing_loadbalancer_traffic_monthly{name, location, type}`
 - `hcloud_pricing_primaryip_hourly{name, location, type}`
 - `hcloud_pricing_primaryip_monthly{name, location, type}`
 - `hcloud_pricing_server_hourly{name, location, type}`
 - `hcloud_pricing_server_monthly{name, location, type}`
-- `hcloud_pricing_server_backups_hourly{name, location, type}`
-- `hcloud_pricing_server_backups_monthly{name, location, type}`
+- `hcloud_pricing_server_backup_hourly{name, location, type}`
+- `hcloud_pricing_server_backup_monthly{name, location, type}`
 - `hcloud_pricing_server_traffic_hourly{name, location, type}` _(Estimated based on the monthly price)_
 - `hcloud_pricing_server_traffic_monthly{name, location, type}`
 - `hcloud_pricing_snapshot_hourly{name, id}` _(Estimated based on the monthly price)_
 - `hcloud_pricing_snapshot_monthly{name, id}`
+- `hcloud_pricing_storage_box_hourly{name, location, type}`
+- `hcloud_pricing_storage_box_monthly{name, location, type}`
 - `hcloud_pricing_volume_hourly{name, location, bytes}` _(Estimated based on the monthly price)_
 - `hcloud_pricing_volume_monthly{name, location, bytes}`
 
