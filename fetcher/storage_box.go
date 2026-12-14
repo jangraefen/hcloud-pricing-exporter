@@ -21,6 +21,8 @@ func (sb storageBox) Run(client *hcloud.Client) error {
 		return err
 	}
 
+	sb.reset()
+
 	for _, s := range storageBoxes {
 		location := s.Location.Name
 

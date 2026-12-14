@@ -22,6 +22,8 @@ func (serverTraffic serverTraffic) Run(client *hcloud.Client) error {
 		return err
 	}
 
+	serverTraffic.reset()
+
 	for _, s := range servers {
 		location := s.Location
 

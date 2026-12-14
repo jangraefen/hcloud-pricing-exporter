@@ -21,6 +21,8 @@ func (primaryIP primaryIP) Run(client *hcloud.Client) error {
 		return err
 	}
 
+	primaryIP.reset()
+
 	for _, p := range primaryIPs {
 		location := p.Location
 

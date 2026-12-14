@@ -21,6 +21,8 @@ func (serverBackup serverBackup) Run(client *hcloud.Client) error {
 		return err
 	}
 
+	serverBackup.reset()
+
 	for _, s := range servers {
 		location := s.Location
 

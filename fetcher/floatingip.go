@@ -21,6 +21,8 @@ func (floatingIP floatingIP) Run(client *hcloud.Client) error {
 		return err
 	}
 
+	floatingIP.reset()
+
 	for _, f := range floatingIPs {
 		location := f.HomeLocation
 

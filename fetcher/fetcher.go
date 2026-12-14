@@ -62,6 +62,12 @@ func newBase(pricing *PriceProvider, resource string, baselabels []string, addit
 	}
 }
 
+// reset drops all values. Fetchers call it after their API call, so scrapes during the call still see the old values.
+func (fetcher baseFetcher) reset() {
+	fetcher.hourly.Reset()
+	fetcher.monthly.Reset()
+}
+
 // Fetchers defines a type for a slice of fetchers that should be handled together.
 type Fetchers []Fetcher
 
@@ -79,9 +85,6 @@ func (fetchers Fetchers) RegisterCollectors(registry *prometheus.Registry) {
 func (fetchers Fetchers) Run(client *hcloud.Client) error {
 	errors := prometheus.MultiError{}
 	for _, fetcher := range fetchers {
-		fetcher.GetHourly().Reset()
-		fetcher.GetMonthly().Reset()
-
 		if err := fetcher.Run(client); err != nil {
 			errors.Append(err)
 		}

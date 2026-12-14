@@ -22,6 +22,8 @@ func (loadbalancerTraffic loadbalancerTraffic) Run(client *hcloud.Client) error 
 		return err
 	}
 
+	loadbalancerTraffic.reset()
+
 	for _, lb := range loadBalancers {
 		location := lb.Location
 

@@ -23,6 +23,8 @@ func (volume volume) Run(client *hcloud.Client) error {
 		return err
 	}
 
+	volume.reset()
+
 	for _, v := range volumes {
 		monthlyPrice := float64(v.Size) * volume.pricing.Volume()
 		hourlyPrice := pricingPerHour(monthlyPrice)

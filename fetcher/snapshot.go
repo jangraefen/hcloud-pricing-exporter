@@ -21,6 +21,8 @@ func (snapshot snapshot) Run(client *hcloud.Client) error {
 		return err
 	}
 
+	snapshot.reset()
+
 	for _, i := range images {
 		if i.Type == "snapshot" {
 			monthlyPrice := float64(i.ImageSize) * snapshot.pricing.Image()
