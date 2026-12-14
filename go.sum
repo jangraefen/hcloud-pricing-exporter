@@ -22,8 +22,6 @@ github.com/hetznercloud/hcloud-go/v2 v2.54.0 h1:yKm19UxKsJ8K0aXphZCD3JK5zd7rRdjt
 github.com/hetznercloud/hcloud-go/v2 v2.54.0/go.mod h1:PCA7XAKCZVKFL5LVTzN7hoi6e6/K5ffxkqTyQ3BcDvw=
 github.com/joshdk/go-junit v1.0.0 h1:S86cUKIdwBHWwA6xCmFlf3RTLfVXYQfvanM5Uh+K6GE=
 github.com/joshdk/go-junit v1.0.0/go.mod h1:TiiV0PqkaNfFXjEiyjWM3XXrhVyCa1K4Zfga6W52ung=
-github.com/jtaczanowski/go-scheduler v0.1.0 h1:aDcrHrhvM9i0AWxp3wrMwKKmZGjgykt8Afttcd7yC2w=
-github.com/jtaczanowski/go-scheduler v0.1.0/go.mod h1:yqdW4TW2f0pD2g5I/ngq4WHbdeKko7htm6i2DyXvEJs=
 github.com/klauspost/compress v1.20.1 h1:T7kKElXUMXrUJ2E9QhQhxFtcK5rPyLdsGZvdbLMPdiQ=
 github.com/klauspost/compress v1.20.1/go.mod h1:LUdAzn7YLVvxLpc7y3V1m40wESHTgc1422pwwBSKYuI=
 github.com/kr/pretty v0.3.1 h1:flRD4NNwYAUpkphVc1HcthR4KEIFJ65n8Mw5qdRn3LE=

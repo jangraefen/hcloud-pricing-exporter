@@ -11,7 +11,6 @@ import (
 
 	"github.com/hetznercloud/hcloud-go/v2/hcloud"
 	"github.com/jangraefen/hcloud-pricing-exporter/fetcher"
-	"github.com/jtaczanowski/go-scheduler"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
@@ -93,8 +92,16 @@ func main() {
 	fetchers.MustRun(client)
 
 	// After startup, a failed API call is logged and retried on the next tick instead of crashing the exporter.
-	scheduler.RunTaskAtInterval(func() { logError(fetchers.Run(client)) }, fetchInterval, 0)
-	scheduler.RunTaskAtInterval(func() { logError(priceRepository.Sync()) }, 10*fetchInterval, 10*fetchInterval)
+	go func() {
+		for range time.Tick(fetchInterval) {
+			logError(fetchers.Run(client))
+		}
+	}()
+	go func() {
+		for range time.Tick(10 * fetchInterval) {
+			logError(priceRepository.Sync())
+		}
+	}()
 
 	registry := prometheus.NewRegistry()
 	fetchers.RegisterCollectors(registry)
