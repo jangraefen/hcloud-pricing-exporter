@@ -40,7 +40,7 @@ func (loadbalancerTraffic loadbalancerTraffic) Run(client *hcloud.Client) error 
 		if additionalTraffic < 0 {
 			loadbalancerTraffic.hourly.WithLabelValues(labels...).Set(0)
 			loadbalancerTraffic.monthly.WithLabelValues(labels...).Set(0)
-			break
+			continue
 		}
 
 		lbTrafficPrice, err := loadbalancerTraffic.pricing.LoadBalancerTraffic(lb.LoadBalancerType, location.Name)

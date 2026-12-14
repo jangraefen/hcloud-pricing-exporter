@@ -40,7 +40,7 @@ func (serverTraffic serverTraffic) Run(client *hcloud.Client) error {
 		if additionalTraffic < 0 {
 			serverTraffic.hourly.WithLabelValues(labels...).Set(0)
 			serverTraffic.monthly.WithLabelValues(labels...).Set(0)
-			break
+			continue
 		}
 
 		serverTrafficPrice, err := serverTraffic.pricing.ServerTraffic(s.ServerType, location.Name)
