@@ -16,6 +16,7 @@ linters:
         - unconvert
         - whitespace
         - ineffassign
+        - modernize
     settings:
         govet:
             disable:

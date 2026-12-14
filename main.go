@@ -44,8 +44,8 @@ func handleFlags() {
 	if hcloudAPIToken == "" {
 		panic(fmt.Errorf("no API token for HCloud specified, but required"))
 	}
-	if strings.HasPrefix(hcloudAPIToken, "file:") {
-		hcloudAPITokenBytes, err := os.ReadFile(strings.TrimPrefix(hcloudAPIToken, "file:"))
+	if tokenFile, ok := strings.CutPrefix(hcloudAPIToken, "file:"); ok {
+		hcloudAPITokenBytes, err := os.ReadFile(tokenFile)
 		if err != nil {
 			panic(fmt.Errorf("failed to read HCLOUD_TOKEN from file: %s", err.Error()))
 		}

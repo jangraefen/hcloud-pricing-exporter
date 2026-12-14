@@ -28,7 +28,7 @@ var _ = Describe("For loadbalancers", Ordered, Label("loadbalancers"), func() {
 			LoadBalancerType: lbType,
 		})
 		Expect(err).ShouldNot(HaveOccurred())
-		DeferCleanup(testClient.LoadBalancer.Delete, res.LoadBalancer)
+		DeferCleanup(testClient.LoadBalancer.DeleteWithResult, res.LoadBalancer)
 
 		waitUntilActionSucceeds(ctx, res.Action)
 	})
