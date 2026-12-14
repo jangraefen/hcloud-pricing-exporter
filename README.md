@@ -32,7 +32,7 @@ export HCLOUD_TOKEN=<TOKEN>
 Alternatively, the exporter can be run by using the provided docker image:
 
 ```shell
-docker run jangraefen/hcloud-pricing-exporter:latest -e HCLOUD_TOKEN=<TOKEN> -p 8080:8080
+docker run -e HCLOUD_TOKEN=<TOKEN> -p 8080:8080 jangraefen/hcloud-pricing-exporter:latest
 ```
 
 If you want to deploy the exporter to a Kubernetes environment, you can use the provided helm chart. Just perform the
