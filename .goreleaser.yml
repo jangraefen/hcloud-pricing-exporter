@@ -36,9 +36,9 @@ checksum:
 milestones:
     - close: true
 
+# release-please creates the GitHub release with its changelog; GoReleaser only uploads the artifacts.
+release:
+    mode: keep-existing
+
 changelog:
-    sort: asc
-    filters:
-        exclude:
-            - "^docs:"
-            - "^test:"
+    disable: true

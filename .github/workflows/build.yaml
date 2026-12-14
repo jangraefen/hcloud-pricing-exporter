@@ -10,9 +10,8 @@ on:
       - .gitignore
       - .editorconfig
       - .chartreleaser.yaml
-      - .github/workflows/*-helm.yaml
+      - CHANGELOG.md
       - helm/**
-      - version.yaml
   pull_request:
     branches: [main]
     paths-ignore:
@@ -21,9 +20,8 @@ on:
       - .gitignore
       - .editorconfig
       - .chartreleaser.yaml
-      - .github/workflows/*-helm.yaml
+      - CHANGELOG.md
       - helm/**
-      - version.yaml
 
 jobs:
   lint:

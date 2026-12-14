@@ -16,9 +16,5 @@ keywords:
 
 type: application
 
-version: 1.0.0-r1
-appVersion: 1.0.0
-
-annotations:
-  artifacthub.io/changes: |
-    - Adapt to deprecation of datacenter field by Hetzner on the 01.06.2026.
+version: 1.0.0 # x-release-please-version
+appVersion: 1.0.0 # x-release-please-version
