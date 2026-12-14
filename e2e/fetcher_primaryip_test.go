@@ -8,7 +8,6 @@ import (
 	"github.com/jangraefen/hcloud-pricing-exporter/fetcher"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
-	"github.com/prometheus/client_golang/prometheus/testutil"
 )
 
 var _ = Describe("For primary IPs", Ordered, Label("primaryips"), func() {
@@ -52,14 +51,14 @@ var _ = Describe("For primary IPs", Ordered, Label("primaryips"), func() {
 		It("should get prices for correct values for v4", func() {
 			By("Checking IPv4 prices")
 
-			Expect(testutil.ToFloat64(sut.GetHourly().WithLabelValues("test-primaryipv4", "fsn1", "ipv4", "e2e_suite_test"))).Should(BeNumerically(">", 0.0))
-			Expect(testutil.ToFloat64(sut.GetMonthly().WithLabelValues("test-primaryipv4", "fsn1", "ipv4", "e2e_suite_test"))).Should(BeNumerically(">", 0.0))
+			Expect(gaugeValue(sut, "hcloud_pricing_primaryip_hourly", map[string]string{"name": "test-primaryipv4", "location": "fsn1", "type": "ipv4", "suite": "e2e_suite_test"})).Should(BeNumerically(">", 0.0))
+			Expect(gaugeValue(sut, "hcloud_pricing_primaryip_monthly", map[string]string{"name": "test-primaryipv4", "location": "fsn1", "type": "ipv4", "suite": "e2e_suite_test"})).Should(BeNumerically(">", 0.0))
 		})
 
 		It("should get prices for correct values for v6", func() {
 			By("Checking IPv6 prices")
-			Expect(testutil.ToFloat64(sut.GetHourly().WithLabelValues("test-primaryipv6", "fsn1", "ipv6", "e2e_suite_test"))).Should(BeNumerically("==", 0.0))
-			Expect(testutil.ToFloat64(sut.GetMonthly().WithLabelValues("test-primaryipv6", "fsn1", "ipv6", "e2e_suite_test"))).Should(BeNumerically("==", 0.0))
+			Expect(gaugeValue(sut, "hcloud_pricing_primaryip_hourly", map[string]string{"name": "test-primaryipv6", "location": "fsn1", "type": "ipv6", "suite": "e2e_suite_test"})).Should(BeNumerically("==", 0.0))
+			Expect(gaugeValue(sut, "hcloud_pricing_primaryip_monthly", map[string]string{"name": "test-primaryipv6", "location": "fsn1", "type": "ipv6", "suite": "e2e_suite_test"})).Should(BeNumerically("==", 0.0))
 		})
 	})
 })

@@ -8,7 +8,6 @@ import (
 	"github.com/jangraefen/hcloud-pricing-exporter/fetcher"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
-	"github.com/prometheus/client_golang/prometheus/testutil"
 )
 
 var _ = Describe("For floating IPs", Ordered, Label("floatingips"), func() {
@@ -37,8 +36,8 @@ var _ = Describe("For floating IPs", Ordered, Label("floatingips"), func() {
 		})
 
 		It("should get prices for correct values", func() {
-			Expect(testutil.ToFloat64(sut.GetHourly().WithLabelValues("test-floatingip", "fsn1", "ipv6", "e2e_suite_test"))).Should(BeNumerically(">", 0.0))
-			Expect(testutil.ToFloat64(sut.GetMonthly().WithLabelValues("test-floatingip", "fsn1", "ipv6", "e2e_suite_test"))).Should(BeNumerically(">", 0.0))
+			Expect(gaugeValue(sut, "hcloud_pricing_floatingip_hourly", map[string]string{"name": "test-floatingip", "location": "fsn1", "type": "ipv6", "suite": "e2e_suite_test"})).Should(BeNumerically(">", 0.0))
+			Expect(gaugeValue(sut, "hcloud_pricing_floatingip_monthly", map[string]string{"name": "test-floatingip", "location": "fsn1", "type": "ipv6", "suite": "e2e_suite_test"})).Should(BeNumerically(">", 0.0))
 		})
 	})
 })

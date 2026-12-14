@@ -14,30 +14,19 @@ var ctx = context.Background()
 
 // Fetcher defines a common interface for types that fetch pricing data from the HCloud API.
 type Fetcher interface {
-	// GetHourly returns the prometheus collector that collects pricing data for hourly expenses.
-	GetHourly() *prometheus.GaugeVec
-	// GetMonthly returns the prometheus collector that collects pricing data for monthly expenses.
-	GetMonthly() *prometheus.GaugeVec
+	// Collectors returns the prometheus collectors that hold the fetched pricing data.
+	Collectors() []prometheus.Collector
 	// Run executes a new data fetching cycle and updates the prometheus exposed collectors.
 	Run(*hcloud.Client) error
 }
 
-type baseFetcher struct {
-	pricing          *PriceProvider
-	hourly           *prometheus.GaugeVec
-	monthly          *prometheus.GaugeVec
-	additionalLabels []string
+// costGauges holds the hourly and monthly cost of one kind of resource.
+type costGauges struct {
+	hourly  *prometheus.GaugeVec
+	monthly *prometheus.GaugeVec
 }
 
-func (fetcher baseFetcher) GetHourly() *prometheus.GaugeVec {
-	return fetcher.hourly
-}
-
-func (fetcher baseFetcher) GetMonthly() *prometheus.GaugeVec {
-	return fetcher.monthly
-}
-
-func newBase(pricing *PriceProvider, resource string, baselabels []string, additionalLabels ...string) *baseFetcher {
+func newCostGauges(resource string, baselabels []string, additionalLabels []string) costGauges {
 	labels := append([]string{"name"}, baselabels...)
 	labels = append(labels, additionalLabels...)
 
@@ -54,18 +43,44 @@ func newBase(pricing *PriceProvider, resource string, baselabels []string, addit
 		Help:      fmt.Sprintf("The cost of the resource %s per month", resource),
 	}
 
-	return &baseFetcher{
-		pricing:          pricing,
-		hourly:           prometheus.NewGaugeVec(hourlyGaugeOpts, labels),
-		monthly:          prometheus.NewGaugeVec(monthlyGaugeOpts, labels),
-		additionalLabels: additionalLabels,
+	return costGauges{
+		hourly:  prometheus.NewGaugeVec(hourlyGaugeOpts, labels),
+		monthly: prometheus.NewGaugeVec(monthlyGaugeOpts, labels),
 	}
 }
 
+func (gauges costGauges) set(labels []string, hourly, monthly float64) {
+	gauges.hourly.WithLabelValues(labels...).Set(hourly)
+	gauges.monthly.WithLabelValues(labels...).Set(monthly)
+}
+
 // reset drops all values. Fetchers call it after their API call, so scrapes during the call still see the old values.
-func (fetcher baseFetcher) reset() {
-	fetcher.hourly.Reset()
-	fetcher.monthly.Reset()
+func (gauges costGauges) reset() {
+	gauges.hourly.Reset()
+	gauges.monthly.Reset()
+}
+
+func (gauges costGauges) collectors() []prometheus.Collector {
+	return []prometheus.Collector{gauges.hourly, gauges.monthly}
+}
+
+// baseFetcher is embedded by all fetchers. Its gauges hold the cost of the fetched resource itself.
+type baseFetcher struct {
+	costGauges
+	pricing          *PriceProvider
+	additionalLabels []string
+}
+
+func (fetcher baseFetcher) Collectors() []prometheus.Collector {
+	return fetcher.collectors()
+}
+
+func newBase(pricing *PriceProvider, resource string, baselabels []string, additionalLabels ...string) *baseFetcher {
+	return &baseFetcher{
+		costGauges:       newCostGauges(resource, baselabels, additionalLabels),
+		pricing:          pricing,
+		additionalLabels: additionalLabels,
+	}
 }
 
 // Fetchers defines a type for a slice of fetchers that should be handled together.
@@ -74,10 +89,7 @@ type Fetchers []Fetcher
 // RegisterCollectors registers all collectors of the contained fetchers into the passed registry.
 func (fetchers Fetchers) RegisterCollectors(registry *prometheus.Registry) {
 	for _, fetcher := range fetchers {
-		registry.MustRegister(
-			fetcher.GetHourly(),
-			fetcher.GetMonthly(),
-		)
+		registry.MustRegister(fetcher.Collectors()...)
 	}
 }
 

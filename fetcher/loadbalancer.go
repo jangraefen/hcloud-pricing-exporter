@@ -1,21 +1,31 @@
-//nolint:dupl
 package fetcher
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/hetznercloud/hcloud-go/v2/hcloud"
+	"github.com/prometheus/client_golang/prometheus"
 )
 
 var _ Fetcher = &loadBalancer{}
 
-// NewLoadbalancer creates a new fetcher that will collect pricing information on load balancers.
+// NewLoadbalancer creates a new fetcher that will collect pricing information on load balancers and their traffic.
 func NewLoadbalancer(pricing *PriceProvider, additionalLabels ...string) Fetcher {
-	return &loadBalancer{newBase(pricing, "loadbalancer", []string{"location", "type"}, additionalLabels...)}
+	baseLabels := []string{"location", "type"}
+	return &loadBalancer{
+		baseFetcher: newBase(pricing, "loadbalancer", baseLabels, additionalLabels...),
+		traffic:     newCostGauges("loadbalancer_traffic", baseLabels, additionalLabels),
+	}
 }
 
 type loadBalancer struct {
 	*baseFetcher
+	traffic costGauges
+}
+
+func (loadBalancer loadBalancer) Collectors() []prometheus.Collector {
+	return slices.Concat(loadBalancer.collectors(), loadBalancer.traffic.collectors())
 }
 
 func (loadBalancer loadBalancer) Run(client *hcloud.Client) error {
@@ -25,6 +35,7 @@ func (loadBalancer loadBalancer) Run(client *hcloud.Client) error {
 	}
 
 	loadBalancer.reset()
+	loadBalancer.traffic.reset()
 
 	for _, lb := range loadBalancers {
 		location := lb.Location
@@ -42,8 +53,10 @@ func (loadBalancer loadBalancer) Run(client *hcloud.Client) error {
 			return err
 		}
 
-		loadBalancer.hourly.WithLabelValues(labels...).Set(parsePrice(pricing.Hourly.Gross))
-		loadBalancer.monthly.WithLabelValues(labels...).Set(parsePrice(pricing.Monthly.Gross))
+		loadBalancer.set(labels, parsePrice(pricing.Hourly.Gross), parsePrice(pricing.Monthly.Gross))
+
+		monthlyTrafficPrice := trafficPrice(lb.OutgoingTraffic, lb.IncludedTraffic, parsePrice(pricing.PerTBTraffic.Gross))
+		loadBalancer.traffic.set(labels, pricingPerHour(monthlyTrafficPrice), monthlyTrafficPrice)
 	}
 
 	return nil

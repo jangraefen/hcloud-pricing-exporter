@@ -8,7 +8,6 @@ import (
 	"github.com/jangraefen/hcloud-pricing-exporter/fetcher"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
-	"github.com/prometheus/client_golang/prometheus/testutil"
 )
 
 var _ = Describe("For loadbalancers", Ordered, Label("loadbalancers"), func() {
@@ -40,8 +39,8 @@ var _ = Describe("For loadbalancers", Ordered, Label("loadbalancers"), func() {
 		})
 
 		It("should get prices for correct values", func() {
-			Expect(testutil.ToFloat64(sut.GetHourly().WithLabelValues("test-loadbalancer", "fsn1", "lb11", "e2e_suite_test"))).Should(BeNumerically(">", 0.0))
-			Expect(testutil.ToFloat64(sut.GetMonthly().WithLabelValues("test-loadbalancer", "fsn1", "lb11", "e2e_suite_test"))).Should(BeNumerically(">", 0.0))
+			Expect(gaugeValue(sut, "hcloud_pricing_loadbalancer_hourly", map[string]string{"name": "test-loadbalancer", "location": "fsn1", "type": "lb11", "suite": "e2e_suite_test"})).Should(BeNumerically(">", 0.0))
+			Expect(gaugeValue(sut, "hcloud_pricing_loadbalancer_monthly", map[string]string{"name": "test-loadbalancer", "location": "fsn1", "type": "lb11", "suite": "e2e_suite_test"})).Should(BeNumerically(">", 0.0))
 		})
 	})
 })
