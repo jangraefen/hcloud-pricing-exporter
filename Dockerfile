@@ -1,18 +1,12 @@
-ARG ARCH=""
-FROM golang:alpine
+FROM golang:alpine AS build
 
-# Create application directory
-RUN mkdir /app
-ADD . /app/
 WORKDIR /app
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -o /hcloud-pricing-exporter .
 
-# Build the application
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=${ARCH} go mod download
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=${ARCH} go build -o run .
-
-# Add the execution user
-RUN adduser -S -D -H -h /app execuser
-USER execuser
-
-# Run the application
-ENTRYPOINT ["./run"]
+# Static binary only: no shell, no toolchain, runs as a non-root user.
+FROM gcr.io/distroless/static:nonroot
+COPY --from=build /hcloud-pricing-exporter /hcloud-pricing-exporter
+ENTRYPOINT ["/hcloud-pricing-exporter"]
