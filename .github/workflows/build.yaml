@@ -23,6 +23,9 @@ on:
       - CHANGELOG.md
       - helm/**
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest
