@@ -2,8 +2,6 @@
 package fetcher
 
 import (
-	"math"
-
 	"github.com/hetznercloud/hcloud-go/v2/hcloud"
 )
 
@@ -35,20 +33,12 @@ func (serverTraffic serverTraffic) Run(client *hcloud.Client) error {
 			parseAdditionalLabels(serverTraffic.additionalLabels, s.Labels)...,
 		)
 
-		//nolint:gosec
-		additionalTraffic := int64(s.OutgoingTraffic) - int64(s.IncludedTraffic)
-		if additionalTraffic < 0 {
-			serverTraffic.hourly.WithLabelValues(labels...).Set(0)
-			serverTraffic.monthly.WithLabelValues(labels...).Set(0)
-			continue
-		}
-
 		serverTrafficPrice, err := serverTraffic.pricing.ServerTraffic(s.ServerType, location.Name)
 		if err != nil {
 			return err
 		}
 
-		monthlyPrice := math.Ceil(float64(additionalTraffic)/sizeTB) * serverTrafficPrice
+		monthlyPrice := trafficPrice(s.OutgoingTraffic, s.IncludedTraffic, serverTrafficPrice)
 		hourlyPrice := pricingPerHour(monthlyPrice)
 
 		serverTraffic.hourly.WithLabelValues(labels...).Set(hourlyPrice)

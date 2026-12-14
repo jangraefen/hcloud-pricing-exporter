@@ -1,6 +1,7 @@
 package fetcher
 
 import (
+	"math"
 	"strconv"
 	"time"
 
@@ -26,6 +27,17 @@ func daysInMonth() int {
 	default:
 		return 31
 	}
+}
+
+// trafficPrice returns the monthly price of outgoing traffic beyond the included traffic.
+// Hetzner bills it in blocks of 100 MB (0.0001 TB), rounded up.
+func trafficPrice(outgoing, included uint64, pricePerTB float64) float64 {
+	if outgoing <= included {
+		return 0
+	}
+
+	blocks := math.Ceil(float64(outgoing-included) * 10000 / sizeTB)
+	return blocks / 10000 * pricePerTB
 }
 
 func pricingPerHour(monthlyPrice float64) float64 {
