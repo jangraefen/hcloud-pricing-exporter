@@ -10,10 +10,9 @@ import (
 
 // PriceProvider provides easy access to current HCloud prices.
 type PriceProvider struct {
-	Client          *hcloud.Client
-	pricing         *hcloud.Pricing
-	storageBoxTypes []*hcloud.StorageBoxType
-	pricingLock     sync.RWMutex
+	Client      *hcloud.Client
+	pricing     *hcloud.Pricing
+	pricingLock sync.RWMutex
 }
 
 // FloatingIP returns the current price for a floating IP per month.
@@ -64,42 +63,6 @@ func (provider *PriceProvider) Image() float64 {
 	return parsePrice(provider.pricing.Image.PerGBMonth.Gross)
 }
 
-// ServerTraffic returns the current price for a TB of extra traffic per month.
-func (provider *PriceProvider) ServerTraffic(serverType *hcloud.ServerType, location string) (gross float64, err error) {
-	provider.pricingLock.RLock()
-	defer provider.pricingLock.RUnlock()
-
-	for _, byType := range provider.pricing.ServerTypes {
-		if byType.ServerType.ID == serverType.ID {
-			for _, price := range byType.Pricings {
-				if price.Location.Name == location {
-					return parsePrice(price.PerTBTraffic.Gross), nil
-				}
-			}
-		}
-	}
-
-	return 0, fmt.Errorf("no traffic pricing found for server type %s and location %s", serverType.Name, location)
-}
-
-// LoadBalancerTraffic returns the current price for a TB of extra traffic per month.
-func (provider *PriceProvider) LoadBalancerTraffic(loadBalancerType *hcloud.LoadBalancerType, location string) (gross float64, err error) {
-	provider.pricingLock.RLock()
-	defer provider.pricingLock.RUnlock()
-
-	for _, byType := range provider.pricing.LoadBalancerTypes {
-		if byType.LoadBalancerType.ID == loadBalancerType.ID {
-			for _, price := range byType.Pricings {
-				if price.Location.Name == location {
-					return parsePrice(price.PerTBTraffic.Gross), nil
-				}
-			}
-		}
-	}
-
-	return 0, fmt.Errorf("no traffic pricing found for load balancer type %s and location %s", loadBalancerType.Name, location)
-}
-
 // ServerBackup returns the percentage of base price increase for server backups per month.
 func (provider *PriceProvider) ServerBackup() float64 {
 	provider.pricingLock.RLock()
@@ -116,32 +79,9 @@ func (provider *PriceProvider) Volume() float64 {
 	return parsePrice(provider.pricing.Volume.PerGBMonthly.Gross)
 }
 
-// StorageBox returns the current price for a storage box per hour and month.
-func (provider *PriceProvider) StorageBox(sbType *hcloud.StorageBoxType, location string) (hourly, monthly float64, err error) {
-	provider.pricingLock.RLock()
-	defer provider.pricingLock.RUnlock()
-
-	for _, t := range provider.storageBoxTypes {
-		if t.ID == sbType.ID {
-			for _, pricing := range t.Pricings {
-				if pricing.Location == location {
-					return parsePrice(pricing.PriceHourly.Gross), parsePrice(pricing.PriceMonthly.Gross), nil
-				}
-			}
-		}
-	}
-
-	return 0, 0, fmt.Errorf("no pricing found for storage box type %s and location %s", sbType.Name, location)
-}
-
 // Sync fetches current prices from the HCloud API. On error, the previous prices stay in use.
 func (provider *PriceProvider) Sync() error {
 	pricing, _, err := provider.Client.Pricing.Get(ctx)
-	if err != nil {
-		return err
-	}
-
-	storageBoxTypes, err := provider.Client.StorageBoxType.All(ctx)
 	if err != nil {
 		return err
 	}
@@ -150,7 +90,6 @@ func (provider *PriceProvider) Sync() error {
 	defer provider.pricingLock.Unlock()
 
 	provider.pricing = &pricing
-	provider.storageBoxTypes = storageBoxTypes
 	return nil
 }
 

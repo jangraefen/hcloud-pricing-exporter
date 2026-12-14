@@ -1,6 +1,8 @@
 package fetcher
 
 import (
+	"fmt"
+
 	"github.com/hetznercloud/hcloud-go/v2/hcloud"
 )
 
@@ -34,14 +36,24 @@ func (sb storageBox) Run(client *hcloud.Client) error {
 			parseAdditionalLabels(sb.additionalLabels, s.Labels)...,
 		)
 
-		hourly, monthly, err := sb.pricing.StorageBox(s.StorageBoxType, location)
+		pricing, err := findStorageBoxPricing(location, s.StorageBoxType)
 		if err != nil {
 			return err
 		}
 
-		sb.hourly.WithLabelValues(labels...).Set(hourly)
-		sb.monthly.WithLabelValues(labels...).Set(monthly)
+		sb.hourly.WithLabelValues(labels...).Set(parsePrice(pricing.PriceHourly.Gross))
+		sb.monthly.WithLabelValues(labels...).Set(parsePrice(pricing.PriceMonthly.Gross))
 	}
 
 	return nil
+}
+
+func findStorageBoxPricing(location string, sbType *hcloud.StorageBoxType) (*hcloud.StorageBoxTypeLocationPricing, error) {
+	for _, pricing := range sbType.Pricings {
+		if pricing.Location == location {
+			return &pricing, nil
+		}
+	}
+
+	return nil, fmt.Errorf("no pricing found for storage box type %s and location %s", sbType.Name, location)
 }

@@ -35,12 +35,12 @@ func (loadbalancerTraffic loadbalancerTraffic) Run(client *hcloud.Client) error 
 			parseAdditionalLabels(loadbalancerTraffic.additionalLabels, lb.Labels)...,
 		)
 
-		lbTrafficPrice, err := loadbalancerTraffic.pricing.LoadBalancerTraffic(lb.LoadBalancerType, location.Name)
+		pricing, err := findLBPricing(location, lb.LoadBalancerType.Pricings)
 		if err != nil {
 			return err
 		}
 
-		monthlyPrice := trafficPrice(lb.OutgoingTraffic, lb.IncludedTraffic, lbTrafficPrice)
+		monthlyPrice := trafficPrice(lb.OutgoingTraffic, lb.IncludedTraffic, parsePrice(pricing.PerTBTraffic.Gross))
 		hourlyPrice := pricingPerHour(monthlyPrice)
 
 		loadbalancerTraffic.hourly.WithLabelValues(labels...).Set(hourlyPrice)

@@ -35,12 +35,12 @@ func (serverTraffic serverTraffic) Run(client *hcloud.Client) error {
 			parseAdditionalLabels(serverTraffic.additionalLabels, s.Labels)...,
 		)
 
-		serverTrafficPrice, err := serverTraffic.pricing.ServerTraffic(s.ServerType, location.Name)
+		pricing, err := findServerPricing(location, s.ServerType.Pricings)
 		if err != nil {
 			return err
 		}
 
-		monthlyPrice := trafficPrice(s.OutgoingTraffic, s.IncludedTraffic, serverTrafficPrice)
+		monthlyPrice := trafficPrice(s.OutgoingTraffic, s.IncludedTraffic, parsePrice(pricing.PerTBTraffic.Gross))
 		hourlyPrice := pricingPerHour(monthlyPrice)
 
 		serverTraffic.hourly.WithLabelValues(labels...).Set(hourlyPrice)
