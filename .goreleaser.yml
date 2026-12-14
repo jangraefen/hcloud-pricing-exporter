@@ -1,16 +1,11 @@
 version: 2
 
-before:
-    hooks:
-        - go mod download
-
 builds:
     - id: "hcloud-pricing-exporter-cli"
       main: ./main.go
       binary: hcloud-pricing-exporter
       env:
           - CGO_ENABLED=0
-          - GO111MODULE=on
       goos:
           - linux
           - windows
@@ -32,9 +27,6 @@ source:
 
 checksum:
     name_template: "hcloud-pricing-exporter-{{ .Version }}.checksums.txt"
-
-milestones:
-    - close: true
 
 # release-please creates the GitHub release with its changelog; GoReleaser only uploads the artifacts.
 release:
