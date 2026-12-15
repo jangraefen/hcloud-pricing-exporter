@@ -2,6 +2,29 @@ apiVersion: v1
 entries:
   hcloud-pricing-exporter:
   - apiVersion: v2
+    appVersion: 2.1.0
+    created: "2026-12-15T08:38:06.798502029Z"
+    description: A prometheus exporter for the current pricing and costs of your HCloud
+      account
+    digest: e3a2047e23e0ff7a0b687287161bbdadd2e832f65dd156931cf56883d1f6d225
+    home: https://github.com/jangraefen/hcloud-pricing-exporter
+    keywords:
+    - hetzner
+    - hcloud
+    - prometheus
+    - monitoring
+    - prices
+    - expenses
+    maintainers:
+    - name: Jan Graefen
+    name: hcloud-pricing-exporter
+    sources:
+    - https://github.com/jangraefen/hcloud-pricing-exporter
+    type: application
+    urls:
+    - https://github.com/jangraefen/hcloud-pricing-exporter/releases/download/helm-v2.1.0/hcloud-pricing-exporter-2.1.0.tgz
+    version: 2.1.0
+  - apiVersion: v2
     appVersion: 2.0.0
     created: "2026-12-14T16:14:05.907622775Z"
     description: A prometheus exporter for the current pricing and costs of your HCloud
@@ -464,4 +487,4 @@ entries:
     urls:
     - https://github.com/jangraefen/hcloud-pricing-exporter/releases/download/helm-v0.1.1-r1/hcloud-pricing-exporter-0.1.1-r1.tgz
     version: 0.1.1-r1
-generated: "2026-12-14T16:14:05.907833371Z"
+generated: "2026-12-15T08:38:06.798686727Z"
