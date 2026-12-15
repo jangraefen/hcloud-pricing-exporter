@@ -3,6 +3,8 @@ package e2e_test
 
 import (
 	"context"
+	"math"
+	"strconv"
 	"time"
 
 	"github.com/hetznercloud/hcloud-go/v2/hcloud"
@@ -11,26 +13,33 @@ import (
 	. "github.com/onsi/gomega"
 )
 
-const (
-	serverTypeName = "cx23"
-)
-
 var _ = Describe("For servers", Ordered, Label("servers"), func() {
 	sutServer := fetcher.NewServer(testPricing, "suite")
+	var serverType *hcloud.ServerType
 	var location *hcloud.Location
 
 	BeforeAll(func(ctx context.Context) {
-		serverType, _, err := testClient.ServerType.GetByName(ctx, serverTypeName)
+		serverTypes, err := testClient.ServerType.All(ctx)
 		Expect(err).NotTo(HaveOccurred())
 
-		// A fixed location fails whenever it runs out of capacity for the server type.
-		for _, l := range serverType.Locations {
-			if l.Available {
-				location = l.Location
-				break
+		// A fixed type and location fail whenever Hetzner runs out of capacity, so take the cheapest available one.
+		cheapest := math.Inf(1)
+		for _, t := range serverTypes {
+			if t.Architecture != hcloud.ArchitectureX86 {
+				continue
+			}
+			for _, l := range t.Locations {
+				if !l.Available {
+					continue
+				}
+				for _, p := range t.Pricings {
+					if price, _ := strconv.ParseFloat(p.Hourly.Gross, 64); p.Location.Name == l.Location.Name && price < cheapest {
+						cheapest, serverType, location = price, t, l.Location
+					}
+				}
 			}
 		}
-		Expect(location).NotTo(BeNil(), "server type %s is not available in any location", serverTypeName)
+		Expect(serverType).NotTo(BeNil(), "no x86 server type is available in any location")
 
 		image, _, err := testClient.Image.GetByNameAndArchitecture(ctx, "ubuntu-24.04", hcloud.ArchitectureX86)
 		Expect(err).NotTo(HaveOccurred())
@@ -85,7 +94,7 @@ var _ = Describe("For servers", Ordered, Label("servers"), func() {
 		})
 
 		It("should get prices for correct values", func() {
-			labels := map[string]string{"name": "test-server", "location": location.Name, "type": serverTypeName, "suite": "e2e_suite_test"}
+			labels := map[string]string{"name": "test-server", "location": location.Name, "type": serverType.Name, "suite": "e2e_suite_test"}
 
 			By("Checking server prices")
 			Expect(gaugeValue(sutServer, "hcloud_pricing_server_hourly", labels)).Should(BeNumerically(">", 0.0))
