@@ -17,13 +17,20 @@ const (
 
 var _ = Describe("For servers", Ordered, Label("servers"), func() {
 	sutServer := fetcher.NewServer(testPricing, "suite")
+	var location *hcloud.Location
 
 	BeforeAll(func(ctx context.Context) {
-		location, _, err := testClient.Location.GetByName(ctx, "fsn1")
-		Expect(err).NotTo(HaveOccurred())
-
 		serverType, _, err := testClient.ServerType.GetByName(ctx, serverTypeName)
 		Expect(err).NotTo(HaveOccurred())
+
+		// A fixed location fails whenever it runs out of capacity for the server type.
+		for _, l := range serverType.Locations {
+			if l.Available {
+				location = l.Location
+				break
+			}
+		}
+		Expect(location).NotTo(BeNil(), "server type %s is not available in any location", serverTypeName)
 
 		image, _, err := testClient.Image.GetByNameAndArchitecture(ctx, "ubuntu-24.04", hcloud.ArchitectureX86)
 		Expect(err).NotTo(HaveOccurred())
@@ -78,13 +85,15 @@ var _ = Describe("For servers", Ordered, Label("servers"), func() {
 		})
 
 		It("should get prices for correct values", func() {
+			labels := map[string]string{"name": "test-server", "location": location.Name, "type": serverTypeName, "suite": "e2e_suite_test"}
+
 			By("Checking server prices")
-			Expect(gaugeValue(sutServer, "hcloud_pricing_server_hourly", map[string]string{"name": "test-server", "location": "fsn1", "type": serverTypeName, "suite": "e2e_suite_test"})).Should(BeNumerically(">", 0.0))
-			Expect(gaugeValue(sutServer, "hcloud_pricing_server_monthly", map[string]string{"name": "test-server", "location": "fsn1", "type": serverTypeName, "suite": "e2e_suite_test"})).Should(BeNumerically(">", 0.0))
+			Expect(gaugeValue(sutServer, "hcloud_pricing_server_hourly", labels)).Should(BeNumerically(">", 0.0))
+			Expect(gaugeValue(sutServer, "hcloud_pricing_server_monthly", labels)).Should(BeNumerically(">", 0.0))
 
 			By("Checking server backup prices")
-			Expect(gaugeValue(sutServer, "hcloud_pricing_server_backup_hourly", map[string]string{"name": "test-server", "location": "fsn1", "type": serverTypeName, "suite": "e2e_suite_test"})).Should(BeNumerically(">", 0.0))
-			Expect(gaugeValue(sutServer, "hcloud_pricing_server_backup_monthly", map[string]string{"name": "test-server", "location": "fsn1", "type": serverTypeName, "suite": "e2e_suite_test"})).Should(BeNumerically(">", 0.0))
+			Expect(gaugeValue(sutServer, "hcloud_pricing_server_backup_hourly", labels)).Should(BeNumerically(">", 0.0))
+			Expect(gaugeValue(sutServer, "hcloud_pricing_server_backup_monthly", labels)).Should(BeNumerically(">", 0.0))
 		})
 	})
 })
