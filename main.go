@@ -75,6 +75,7 @@ func main() {
 
 	fetchers := fetcher.Fetchers{
 		fetcher.NewFloatingIP(priceRepository, additionalLabels...),
+		fetcher.NewInferenceToken(priceRepository, additionalLabels...),
 		fetcher.NewPrimaryIP(priceRepository, additionalLabels...),
 		fetcher.NewLoadbalancer(priceRepository, additionalLabels...),
 		fetcher.NewServer(priceRepository, additionalLabels...),

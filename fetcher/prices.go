@@ -71,6 +71,14 @@ func (provider *PriceProvider) ServerBackup() float64 {
 	return parsePrice(provider.pricing.ServerBackup.Percentage)
 }
 
+// VATRate returns the VAT rate of the account in percent.
+func (provider *PriceProvider) VATRate() float64 {
+	provider.pricingLock.RLock()
+	defer provider.pricingLock.RUnlock()
+
+	return parsePrice(provider.pricing.VATRate)
+}
+
 // Volume returns the current price for a volume per GB per month.
 func (provider *PriceProvider) Volume() float64 {
 	provider.pricingLock.RLock()

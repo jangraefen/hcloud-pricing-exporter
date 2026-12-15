@@ -48,6 +48,12 @@ helm upgrade --install hcloud-pricing-exporter hcloud-pricing-exporter/hcloud-pr
 
 - `hcloud_pricing_floatingip_hourly{name, location, type}` _(Estimated based on the monthly price)_
 - `hcloud_pricing_floatingip_monthly{name, location, type}`
+- `hcloud_pricing_inference_token_hourly{name, type}`
+- `hcloud_pricing_inference_token_monthly{name, type}`
+- `hcloud_pricing_inference_token_usage{name, type}` _(Cost so far in the current UTC month)_
+- `hcloud_pricing_inference_token_cost_cap{name, type}` _(Usage-based tokens only)_
+- `hcloud_pricing_inference_token_model_usage{name, type, model, mode, unit}` _(Cost so far in the current UTC month)_
+- `hcloud_pricing_inference_token_model_amount{name, type, model, mode, unit}` _(Tokens, or hours for audio, so far in the current UTC month)_
 - `hcloud_pricing_loadbalancer_hourly{name, location, type}`
 - `hcloud_pricing_loadbalancer_monthly{name, location, type}`
 - `hcloud_pricing_loadbalancer_traffic_hourly{name, location, type}` _(Estimated based on the monthly price)_

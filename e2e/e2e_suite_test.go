@@ -8,6 +8,7 @@ import (
 	"github.com/jangraefen/hcloud-pricing-exporter/fetcher"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	"github.com/onsi/gomega/format"
 )
 
 var (
@@ -20,6 +21,8 @@ var (
 )
 
 var _ = BeforeSuite(func() {
+	// Failure output then shows the API error message, but not the response, whose request carries the API token.
+	format.MaxDepth = 1
 	Expect(testPricing.Sync()).To(Succeed())
 })
 
