@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/jangraefen/hcloud-pricing-exporter/compare/v2.0.0...v2.1.0) (2026-12-15)
+
+
+### Features
+
+* export inference token costs and usage ([303eede](https://github.com/jangraefen/hcloud-pricing-exporter/commit/303eede59cbeb1063b3f09842bd9a879b3d07eba))
+
 ## [2.0.0](https://github.com/jangraefen/hcloud-pricing-exporter/compare/v1.0.0...v2.0.0) (2026-12-14)
 
 
