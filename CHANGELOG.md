@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.1](https://github.com/jangraefen/hcloud-pricing-exporter/compare/v2.1.0...v2.1.1) (2026-12-19)
+
+
+### Dependencies
+
+* Bump the gomod group with 3 updates ([#204](https://github.com/jangraefen/hcloud-pricing-exporter/issues/204)) ([5d83939](https://github.com/jangraefen/hcloud-pricing-exporter/commit/5d8393925829a0afa64df5f0e063aa0777f501d4))
+
 ## [2.1.0](https://github.com/jangraefen/hcloud-pricing-exporter/compare/v2.0.0...v2.1.0) (2026-12-15)
 
 
