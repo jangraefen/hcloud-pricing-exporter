@@ -4,8 +4,8 @@ go 1.26.10
 
 require (
 	github.com/hetznercloud/hcloud-go/v2 v2.54.0
-	github.com/onsi/ginkgo/v2 v2.38.0
-	github.com/onsi/gomega v1.45.1
+	github.com/onsi/ginkgo/v2 v2.40.1
+	github.com/onsi/gomega v1.47.2
 	github.com/prometheus/client_golang v1.25.0
 	golang.org/x/crypto v0.62.0
 )
