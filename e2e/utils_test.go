@@ -19,11 +19,11 @@ import (
 )
 
 func hcloudAPITokenFromENV() string {
-	if token, ok := os.LookupEnv("HCLOUD_API_TOKEN"); ok {
+	if token, ok := os.LookupEnv("HCLOUD_TOKEN"); ok {
 		return token
 	}
 
-	panic(fmt.Errorf("environment variable HCLOUD_API_TOKEN not set, but required"))
+	panic(fmt.Errorf("environment variable HCLOUD_TOKEN not set, but required"))
 }
 
 func waitUntilActionSucceeds(ctx context.Context, actionToTrack *hcloud.Action) {
