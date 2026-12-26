@@ -1,0 +1,50 @@
+# https://taskfile.dev
+version: "3"
+
+# Tasks that talk to the Hetzner API read the token from HCLOUD_TOKEN.
+
+tasks:
+  default:
+    desc: List available tasks
+    silent: true
+    cmds:
+      - task --list
+
+  build:
+    desc: Build the exporter to dist/hcloud-pricing-exporter (git-ignored)
+    cmds:
+      - go build -o dist/hcloud-pricing-exporter .
+
+  run:
+    desc: "Run the exporter on :8080 (flags: task run -- -port 9090)"
+    preconditions: &token
+      - sh: test -n "$HCLOUD_TOKEN"
+        msg: HCLOUD_TOKEN is not set.
+    cmds:
+      - go run . {{.CLI_ARGS}}
+
+  test:
+    desc: Run the unit tests
+    cmds:
+      - go test -race ./fetcher/...
+
+  test:e2e:
+    desc: Run the end-to-end tests against the Hetzner API (creates and deletes resources in the token's project)
+    preconditions: *token
+    cmds:
+      - go test -count=1 -timeout 20m ./e2e/...
+
+  lint:
+    desc: Lint with golangci-lint
+    cmds:
+      - golangci-lint run
+
+  lint:fix:
+    desc: Fix lint issues with golangci-lint
+    cmds:
+      - golangci-lint run --fix
+
+  docker:build:
+    desc: Build the Docker image as hcloud-pricing-exporter:dev
+    cmds:
+      - docker build -t hcloud-pricing-exporter:dev .
